@@ -1,4 +1,4 @@
-const API_BASE = 'http://localhost:8000'
+const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8000'
 const REQUEST_TIMEOUT_MS = 2000
 
 async function fetchWithTimeout(url: string, options?: RequestInit): Promise<Response> {
@@ -27,12 +27,18 @@ export interface ValidateTitleResult {
   errors: string[]
 }
 
+const MAX_TITLE_LENGTH = 200
+
 function clientSideValidate(title: string): ValidateTitleResult {
   const trimmed = title.trim()
+  const errors: string[] = []
   if (!trimmed) {
-    return { valid: false, errors: ['Title cannot be empty.'] }
+    errors.push('Title cannot be empty.')
   }
-  return { valid: true, errors: [] }
+  if (trimmed.length > MAX_TITLE_LENGTH) {
+    errors.push(`Title must be at most ${MAX_TITLE_LENGTH} characters.`)
+  }
+  return { valid: errors.length === 0, errors }
 }
 
 export async function validateTitle(title: string): Promise<ValidateTitleResult> {

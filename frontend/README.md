@@ -19,6 +19,12 @@ Open the printed local URL (defaults to http://localhost:5173).
 npm run build
 ```
 
+## Configuration
+
+- `VITE_API_BASE` — base URL of the backend service. Defaults to
+  `http://localhost:8000` if unset. Set it in a `.env` file or your shell
+  environment to point the app at a different backend.
+
 ## Features
 
 - Create, edit, delete, and mark tasks complete/incomplete

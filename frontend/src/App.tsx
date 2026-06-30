@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { checkBackendHealth } from './api'
 import ReminderBanner from './components/ReminderBanner'
 import TaskForm from './components/TaskForm'
@@ -14,13 +14,20 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('pending')
   const [storageError, setStorageError] = useState<string | null>(null)
   const [backendOnline, setBackendOnline] = useState<boolean | null>(null)
+  const skipNextSaveRef = useRef(true)
 
   useEffect(() => {
-    setTasks(loadTasks())
+    const { tasks: loaded, error } = loadTasks()
+    setTasks(loaded)
+    if (error) setStorageError(error)
     checkBackendHealth().then(setBackendOnline)
   }, [])
 
   useEffect(() => {
+    if (skipNextSaveRef.current) {
+      skipNextSaveRef.current = false
+      return
+    }
     try {
       saveTasks(tasks)
       setStorageError(null)

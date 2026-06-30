@@ -2,15 +2,22 @@ import { Task } from './types'
 
 const STORAGE_KEY = 'todo-app.tasks.v1'
 
-export function loadTasks(): Task[] {
+export interface LoadTasksResult {
+  tasks: Task[]
+  error: string | null
+}
+
+export function loadTasks(): LoadTasksResult {
+  const raw = window.localStorage.getItem(STORAGE_KEY)
+  if (!raw) return { tasks: [], error: null }
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
-    if (!raw) return []
     const parsed = JSON.parse(raw)
-    if (!Array.isArray(parsed)) return []
-    return parsed as Task[]
+    if (!Array.isArray(parsed)) {
+      return { tasks: [], error: 'Saved task data was corrupted and could not be loaded.' }
+    }
+    return { tasks: parsed as Task[], error: null }
   } catch {
-    return []
+    return { tasks: [], error: 'Saved task data was corrupted and could not be loaded.' }
   }
 }
 
